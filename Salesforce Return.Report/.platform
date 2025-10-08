@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Salesforce Return"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "221748f2-8c88-48f0-9d7e-c70aa30cf79e"
+  }
+}

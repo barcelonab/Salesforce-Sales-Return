@@ -1,0 +1,64 @@
+table Date
+	lineageTag: f1df8d84-6175-4051-b545-46bf53500c8b
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: 4b498cc2-4dac-4df1-a77f-5279623c055e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNumber
+		formatString: 0
+		lineageTag: 29ac8f0a-1964-4234-9540-afd61591b20f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNumber]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: f686544a-43c0-47fc-a04e-1d990297d693
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: MonthNumber
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		lineageTag: f352352e-1786-443a-9bfa-967184466af8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Year Hierarchy'
+		lineageTag: 60181e0e-254b-42be-9eed-d0098ece2897
+
+		level Year
+			lineageTag: 36b4cc75-c84d-4301-abdc-c9be7affa34d
+			column: Year
+
+		level Month
+			lineageTag: 7af40078-f055-4dfc-8833-ab7b806171bf
+			column: Month
+
+	partition Date = calculated
+		mode: import
+		source =
+				VAR _cal = CALENDARAUTO()
+				        RETURN
+				            ADDCOLUMNS(_cal,
+				                "MonthNumber", MONTH([Date]),
+				                "Month", FORMAT([Date], "mmm"),
+				                "Year", FORMAT([Date], "yyyy")
+				            )
+
+	annotation PBI_Id = 9404094c35634ad98d596427303641fe
+

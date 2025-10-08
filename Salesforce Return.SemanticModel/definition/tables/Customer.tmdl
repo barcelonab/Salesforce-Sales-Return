@@ -1,0 +1,99 @@
+table Customer
+	lineageTag: 6e3ddaaa-05ba-4c20-b3d5-34608e4a82b9
+
+	column Id
+		dataType: string
+		lineageTag: 90dfe74a-47d7-4968-a654-efd0ebda6c46
+		summarizeBy: none
+		sourceColumn: Id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerName
+		dataType: string
+		lineageTag: cf27512b-9792-4320-a221-7e14de262d29
+		summarizeBy: none
+		sourceColumn: CustomerName
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Type
+		dataType: string
+		lineageTag: 65e08278-833d-4f7d-b6ed-ca408f7286c5
+		summarizeBy: none
+		sourceColumn: Type
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column BillingCity
+		dataType: string
+		lineageTag: f9f07a13-d4b5-475b-880a-bf6ff2c792f0
+		summarizeBy: none
+		sourceColumn: BillingCity
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column BillingState
+		dataType: string
+		lineageTag: 67f0f7b9-973d-4b7e-a00e-f5e15f02eb7d
+		summarizeBy: none
+		sourceColumn: BillingState
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column BillingCountry
+		dataType: string
+		lineageTag: 75d60800-a463-4bec-a7f2-d07bfc742d66
+		summarizeBy: none
+		sourceColumn: BillingCountry
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Onboarding_Case__c
+		dataType: string
+		lineageTag: a2a4af36-6e4a-46de-9512-57ddcf2bdaad
+		summarizeBy: none
+		sourceColumn: Onboarding_Case__c
+
+		annotation SummarizationSetBy = Automatic
+
+	column Service_Network__c
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a15e5ba7-44ac-49ff-ad75-58b8e8191f77
+		summarizeBy: none
+		sourceColumn: Service_Network__c
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Salesforce.Data("https://login.salesforce.com/", [ApiVersion=48]),
+				    Account = Source{[Name="Account"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Account,{"RecordTypeId", "BillingStreet", "BillingLatitude", "BillingLongitude", "BillingGeocodeAccuracy", "BillingAddress", "ShippingStreet", "ShippingCity", "ShippingState", "ShippingPostalCode", "ShippingCountry", "ShippingLatitude", "ShippingLongitude", "ShippingGeocodeAccuracy", "ShippingAddress", "Phone", "Website", "PhotoUrl", "Industry", "NumberOfEmployees", "Description", "OwnerId", "CreatedDate", "CreatedById", "LastModifiedDate", "LastModifiedById", "SystemModstamp", "LastActivityDate", "LastViewedDate", "LastReferencedDate", "IsCustomerPortal", "Jigsaw", "JigsawCompanyId", "AccountSource", "SicDesc", "Customer_Number__c", "No_Account__c", "Notes__c", "Rep__c", "Not_Active__c", "President__c", "V_President__c", "Owner_Principle__c", "A_P_Contact__c", "Key_Executive__c", "Co_Structure__c", "IsDeleted", "MasterRecordId", "BillingPostalCode"}),
+				    #"Add Other Row" = Table.InsertRows(#"Removed Columns", 0, {[Id = "Others", Name = "Others", Type = "Others", BillingCity = "Others", BillingState = "Others", BillingCountry = "Others"]}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Add Other Row",{{"Name", "CustomerName"}}),
+				    #"Removed Errors" = Table.RemoveRowsWithErrors(#"Renamed Columns", {"Id"})
+				in
+				    #"Removed Errors"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

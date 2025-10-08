@@ -1,0 +1,17 @@
+relationship 2d6e25bf-714d-1856-77d8-2ad8e864d1a7
+	crossFilteringBehavior: bothDirections
+	fromColumn: 'RMA Item'.RMAID
+	toColumn: RMA.RMAID
+
+relationship 509b6198-56d5-6ea2-84a8-75e3292646ff
+	fromColumn: 'RMA Item'.CreatedDate
+	toColumn: Date.Date
+
+relationship b05af4c9-b0f3-92da-81ff-97c1a2f725ee
+	fromColumn: RMA.CustomerID
+	toColumn: Customer.Id
+
+relationship AutoDetected_156eacc8-f6b7-43e2-a350-1dfbd186682a
+	fromColumn: 'RMA Item'.ProductID
+	toColumn: Product.ProductID
+

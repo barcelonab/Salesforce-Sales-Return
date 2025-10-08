@@ -1,0 +1,78 @@
+table 'RMA Item'
+	lineageTag: 4323051e-171c-4579-801e-a6196622ff9d
+
+	column Id
+		dataType: string
+		lineageTag: fcdb8726-f609-463b-b901-e720196f4c48
+		summarizeBy: none
+		sourceColumn: Id
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d22a832f-cf8b-489e-9532-6640eaf5724b
+		summarizeBy: none
+		sourceColumn: CreatedDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductID
+		dataType: string
+		lineageTag: 43282467-e501-4dfd-9d91-a83ebf2e9661
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Qty
+		dataType: double
+		lineageTag: 555c3a9c-b0ea-4bd2-b992-a703440abd52
+		summarizeBy: sum
+		sourceColumn: Qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column RMAID
+		dataType: string
+		lineageTag: 385b037f-165f-4bbf-9f50-26f4fe15ac5b
+		summarizeBy: none
+		sourceColumn: RMAID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Disposition
+		dataType: string
+		lineageTag: 19b4bd32-aa75-4649-b5db-76b7a7c1567c
+		summarizeBy: none
+		sourceColumn: Disposition
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName = RELATED('Product'[ProductName])
+		lineageTag: 2833acd3-c652-4337-8b03-af9560595cf2
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'RMA Item' = m
+		mode: import
+		source =
+				let
+				    Source = Salesforce.Data("https://login.salesforce.com/", [ApiVersion=48]),
+				    RMA_Items__c = Source{[Name="RMA_Items__c"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(RMA_Items__c,{"Serial_Number__c", "Date_Made__c", "Product_Code_Manf__c", "Serial_Number1__c", "LastActivityDate", "LastViewedDate", "LastReferencedDate", "RMA_Line_Notes__c", "Deleted__c", "IsDeleted", "LastModifiedById", "SystemModstamp", "OwnerId", "LastModifiedDate", "CreatedById", "Test_Results__c", "RMA_Item_Status__c", "Name"}),
+				    #"Changed Date Type" = Table.TransformColumnTypes(#"Removed Columns",{{"CreatedDate", type date}}),
+				    #"Changed Date Type to make it Date/Time" = Table.TransformColumnTypes(#"Changed Date Type",{{"CreatedDate", type datetime}}),
+				    //#"Filtered Date 1/1/25 - 12/31/25" = Table.SelectRows(#"Removed Columns", each [CreatedDate] >= #datetime(2025, 1, 1, 0, 0, 0) and [CreatedDate] <= #datetime(2025, 12, 31, 0, 0, 0)),
+				    #"Renamed RMAID" = Table.RenameColumns(#"Changed Date Type to make it Date/Time",{{"Quantity__c", "Qty"},{"RMANumber__c", "RMAID"}, {"ProductCode__c", "ProductID"}, {"Disposition__c", "Disposition"}})
+				in
+				    #"Renamed RMAID"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

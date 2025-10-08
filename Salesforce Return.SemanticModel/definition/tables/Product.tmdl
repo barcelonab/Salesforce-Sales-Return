@@ -1,0 +1,43 @@
+table Product
+	lineageTag: c8e1d61b-f2ca-4d19-9c07-17254a4a5787
+
+	column ProductID
+		dataType: string
+		lineageTag: db4ba09d-fb07-4e29-947e-3b1460297ec3
+		summarizeBy: none
+		sourceColumn: ProductID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductName
+		dataType: string
+		lineageTag: e94aebcf-d724-454b-abcd-9f59de9b733a
+		summarizeBy: none
+		sourceColumn: ProductName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: e924ea71-a934-424f-9a2b-0d42d59b7d07
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = Salesforce.Data("https://login.salesforce.com/", [ApiVersion=48]),
+				    Product2 = Source{[Name="Product2"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(Product2,{"IsActive", "CreatedDate", "CreatedById", "LastModifiedDate", "LastModifiedById", "SystemModstamp", "Drawing_Number__c", "ExternalDataSourceId", "DisplayUrl", "IsDeleted", "IsArchived", "LastViewedDate", "LastReferencedDate", "Engr_Status__c", "Sales_Code__c", "Class_Data__c", "Class_Description__c", "Record_ID__c", "Unit_of_Measure__c"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Removed Columns", each true),
+				    #"Renamed Columns" = Table.RenameColumns(#"Filtered Rows",{{"Id", "ProductID"}, {"Name", "ProductName"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

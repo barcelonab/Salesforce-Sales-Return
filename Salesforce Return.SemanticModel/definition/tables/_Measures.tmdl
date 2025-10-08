@@ -1,0 +1,35 @@
+table _Measures
+	lineageTag: 6fb81102-7471-4de5-9b41-4dc28ae681ab
+
+	measure 'Product Count' = Sum('RMA Item'[Qty])
+		formatString: #,0
+		lineageTag: e634169d-97ee-43c3-97c0-5a411a2f91dd
+
+	measure 'Grand Total Count' = CALCULATE([Product Count],ALL('RMA Item'))
+		formatString: #,0
+		lineageTag: fdcf0b0c-569d-4ff0-beba-d18a71aa01c9
+
+	measure '% Count of Product' = divide([Product Count],[Grand Total Count])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 9d771862-da32-4ba9-804b-2dedf90a2e49
+
+	measure 'Rest of Product' = ```
+			[Grand Total Count] - [Product Count]
+			
+			```
+		lineageTag: e69ce97f-e62d-425e-b33e-4ce5cc3a89c2
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+

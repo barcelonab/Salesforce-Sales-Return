@@ -1,0 +1,76 @@
+table RMA
+	lineageTag: 20a7832d-998b-46cd-ba0a-255fcb899c26
+
+	column RMAID
+		dataType: string
+		lineageTag: c1db341d-131e-4fd4-b547-2a2b67cef149
+		summarizeBy: none
+		sourceColumn: RMAID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RMA Number'
+		dataType: string
+		lineageTag: 53d621c3-29f2-493c-b6e8-f3e08bc5d157
+		summarizeBy: none
+		sourceColumn: RMA Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedDate
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1f108162-f8b2-4160-9c08-aa088181fcc4
+		summarizeBy: none
+		sourceColumn: CreatedDate
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerID
+		dataType: string
+		lineageTag: dafb415a-d353-47b4-9e10-cdb40228bbc4
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RMA Reason'
+		dataType: string
+		lineageTag: 6404bbeb-2d67-4909-a895-50aafe20396d
+		summarizeBy: none
+		sourceColumn: RMA Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 342a7cde-9df0-4b8b-be52-5a53579e2f39
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column CustomerName = RELATED(Customer[CustomerName])
+		lineageTag: 374f12a0-2a0b-4ab9-9346-119bc754e37e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition RMA = m
+		mode: import
+		source =
+				let
+				    Source = Salesforce.Data("https://login.salesforce.com/", [ApiVersion=48]),
+				    RMA__c = Source{[Name="RMA__c"]}[Data],
+				    #"Replaced Value" = Table.ReplaceValue(RMA__c,null,"Others",Replacer.ReplaceValue,{"RMA_Reason__c"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Replaced Value",{"Did_Valve_Overheat__c", "Valve_Date_Code__c", "Unkown_Source__c", "BOL__c", "Package_Weight__c", "Invoice_Number__c", "Serial_Numbers__c", "Customer_Reference__c", "Engineering_review__c", "Internal_RMA_email_flag__c", "RMA_disp_email_to_cust_sent__c", "Send_Discrepancy_Email_to_contact__c", "RTC_Form_done__c", "Date_Sent_to_Shipping__c", "Sent_to_Shipping__c", "Arrived_Date__c", "Send_Disposition_email_to_Customer__c", "Credit__c", "Closed_Deleted_Cancelled_Date__c", "Freight_Damage_Claim__c", "LastReferencedDate", "LastViewedDate", "IsDeleted", "RecordTypeId", "LastActivityDate", "OwnerId", "SystemModstamp", "LastModifiedById", "LastModifiedDate", "CreatedById", "Contact_email__c", "Contact__c", "No_Credit_Reason__c", "Account_Address__c", "Account_City__c", "Account_State__c", "Account_Zip__c", "RMA_Notes__c", "Disposition_Notes__c", "Disposition__c", "Case__c", "Discrepancy_Notes__c"}),
+				    //#"Filtered Date 1/1/25 - 12/31/25" = Table.SelectRows(#"Removed Columns", each [CreatedDate] >= #datetime(2025, 1, 1, 0, 0, 0) and [CreatedDate] <= #datetime(2025, 12, 31, 0, 0, 0)),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Account__c", "CustomerID"}, {"Id", "RMAID"}, {"Name", "RMA Number"}, {"RMA_Reason__c", "RMA Reason"}, {"RMA_status__c", "Status"}}),
+				    #"Replaced Null to Others in CustomerID" = Table.ReplaceValue(#"Renamed Columns",null,"Others",Replacer.ReplaceValue,{"CustomerID"})
+				in
+				    #"Replaced Null to Others in CustomerID"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
